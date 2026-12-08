@@ -26,6 +26,8 @@
 #include <dobby.h>
 #include <imgui.h>
 #include <imgui_internal.h>
+extern bool bypass_protection(uintptr_t base);
+extern uintptr_t get_libil2cpp_base();
 
 static std::mutex               g_log_mtx;
 static std::vector<std::string> g_log_lines;
