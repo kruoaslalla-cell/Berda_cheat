@@ -20,6 +20,7 @@ set(ESP_SRC
 ${CMAKE_SOURCE_DIR}/esp.cpp
 ${CMAKE_SOURCE_DIR}/bypass_berda.cpp)
 add_library(esp SHARED ${ESP_SRC} ${IMGUI_SRC})
+target_link_libraries(esp ${DOBBY_LIB})
 target_include_directories(esp PRIVATE
 ${IMGUI_DIR}
 ${IMGUI_DIR}/backends
