@@ -50,41 +50,6 @@ extern "C" const char* berda_log_get(int idx) {
     copy = g_log_lines[idx]; return copy.c_str();
 }
 extern "C" void berda_log_clear() { std::lock_guard<std::mutex> lk(g_log_mtx); g_log_lines.clear(); }
-extern "C" void //berda_log_copy() {
-    if (!g_vm || !g_app_context) return;
-    JNIEnv* env = nullptr; bool attached = false;
-    if (g_vm->GetEnv((void**)&env, JNI_VERSION_1_6) == JNI_EDETACHED) {
-        if (g_vm->AttachCurrentThread(&env, nullptr) != JNI_OK) return;
-        attached = true;
-    }
-    std::string text;
-    { std::lock_guard<std::mutex> lk(g_log_mtx); for (auto& l : g_log_lines) text += l + "\n"; }
-    jclass ctxClass = env->FindClass("android/content/Context");
-    if (!ctxClass) { env->ExceptionClear(); if (attached) g_vm->DetachCurrentThread(); return; }
-    jmethodID gss = env->GetMethodID(ctxClass, "getSystemService", "(Ljava/lang/String;)Ljava/lang/Object;");
-    jstring svc = env->NewStringUTF("clipboard");
-    jobject cb = gss ? env->CallObjectMethod(g_app_context, gss, svc) : nullptr;
-    if (env->ExceptionCheck()) env->ExceptionClear();
-    jclass cbC = env->FindClass("android/text/ClipboardManager");
-    jclass cdC = env->FindClass("android/content/ClipData");
-    if (cb && cbC && cdC) {
-        jmethodID spc = env->GetMethodID(cbC, "setPrimaryClip", "(Landroid/content/ClipData;)V");
-        jmethodID npt = env->GetStaticMethodID(cdC, "newPlainText", "(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Landroid/content/ClipData;");
-        jstring label = env->NewStringUTF("BERDA-ESP");
-        jstring jtext = env->NewStringUTF(text.c_str());
-        if (spc && npt && label && jtext) {
-            jobject cd = env->CallStaticObjectMethod(cdC, npt, label, jtext);
-            if (cd) { env->CallVoidMethod(cb, spc, cd); env->DeleteLocalRef(cd); }
-        }
-        if (jtext) env->DeleteLocalRef(jtext); if (label) env->DeleteLocalRef(label);
-    }
-    if (env->ExceptionCheck()) env->ExceptionClear();
-    if (cb) env->DeleteLocalRef(cb); if (svc) env->DeleteLocalRef(svc);
-    if (cbC) env->DeleteLocalRef(cbC); if (cdC) env->DeleteLocalRef(cdC);
-    env->DeleteLocalRef(ctxClass);
-    if (attached) { g_vm->DetachCurrentThread(); }
-
-
 #define LOGI(...) berda_log_write(ANDROID_LOG_INFO, __VA_ARGS__)
 #define LOGE(...) berda_log_write(ANDROID_LOG_ERROR, __VA_ARGS__)
 
