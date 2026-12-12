@@ -82,7 +82,7 @@ extern "C" void //berda_log_copy() {
     if (cb) env->DeleteLocalRef(cb); if (svc) env->DeleteLocalRef(svc);
     if (cbC) env->DeleteLocalRef(cbC); if (cdC) env->DeleteLocalRef(cdC);
     env->DeleteLocalRef(ctxClass);
-    if (attached) g_vm->DetachCurrentThread();
+    if (attached) { g_vm->DetachCurrentThread(); }
 }
 
 #define LOGI(...) berda_log_write(ANDROID_LOG_INFO, __VA_ARGS__)
